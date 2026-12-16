@@ -1,0 +1,45 @@
+[package]
+name = "futapp-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+slint.workspace = true
+sqlx.workspace = true
+futapp-core = { path = "../../crates/futapp-core" }
+futapp-config = { path = "../../crates/futapp-config" }
+futapp-database = { path = "../../crates/futapp-database" }
+futapp-jobs = { path = "../../crates/futapp-jobs" }
+futapp-file-engine = { path = "../../crates/futapp-file-engine" }
+futapp-search = { path = "../../crates/futapp-search" }
+futapp-system = { path = "../../crates/futapp-system" }
+futapp-media = { path = "../../crates/futapp-media" }
+futapp-archive = { path = "../../crates/futapp-archive" }
+futapp-network = { path = "../../crates/futapp-network" }
+futapp-converter = { path = "../../crates/futapp-converter" }
+futapp-plugins = { path = "../../crates/futapp-plugins" }
+futapp-cloud = { path = "../../crates/futapp-cloud" }
+parking_lot.workspace = true
+rfd.workspace = true
+arboard.workspace = true
+screenshots.workspace = true
+image.workspace = true
+windows-registry.workspace = true
+windows.workspace = true
+dirs.workspace = true
+walkdir.workspace = true
+reqwest.workspace = true
+futures.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

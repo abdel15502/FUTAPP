@@ -1,0 +1,39 @@
+import { App } from "../state.slint";
+import { FutRowList } from "../rows.slint";
+import { Theme, FutButton, FutCard } from "../components.slint";
+import { FutStat } from "../types.slint";
+
+component StatCard inherits FutCard {
+    in property <FutStat> stat;
+    VerticalLayout {
+        spacing: 4px;
+        Text { text: root.stat.label; color: Theme.text_secondary; font-size: 11px; }
+        Text { text: root.stat.value; color: Theme.text; font-size: 18px; font-weight: 700; }
+    }
+}
+
+export component SystemPage inherits VerticalLayout {
+    spacing: 10px;
+
+    HorizontalLayout {
+        spacing: 8px;
+        FutButton { label: "Refresh"; primary: true; clicked => { App.command("sys:refresh"); } }
+        FutButton { label: "Processes"; clicked => { App.command("sys:refresh-procs"); } }
+        Rectangle { horizontal-stretch: 1; }
+    }
+
+    HorizontalLayout {
+        spacing: 12px;
+        for s[i] in App.sys_stats : StatCard { width: 150px; stat: s; }
+    }
+
+    FutCard {
+        horizontal-stretch: 1;
+        vertical-stretch: 1;
+        FutRowList {
+            width: 100%; height: 100%;
+            rows: App.sys_procs;
+            row_clicked(idx) => { App.command("sys:proc:" + idx); }
+        }
+    }
+}

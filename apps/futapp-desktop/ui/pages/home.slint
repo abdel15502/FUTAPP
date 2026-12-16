@@ -1,0 +1,193 @@
+import { App } from "../state.slint";
+import { FutRowList } from "../rows.slint";
+import { Theme, FutButton, FutCard, FutProgress } from "../components.slint";
+import { GlassMetricCard, FutSpark, GlassCard } from "../glass.slint";
+import { FutDrive, FutRow, FutStat } from "../types.slint";
+
+// Compact drive row for the dashboard overview.
+component DashDriveRow inherits Rectangle {
+    in property <FutDrive> d;
+    callback clicked();
+    height: 44px;
+    border-radius: 10px;
+    background: ta.has-hover ? Theme.hover : transparent;
+    ta := TouchArea { clicked => { root.clicked(); } }
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 10px;
+        Rectangle {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: Theme.accent_dim;
+            Text {
+                text: root.d.letter;
+                color: Theme.accent;
+                font-size: 13px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text {
+                text: root.d.label + "  ·  " + root.d.kind;
+                color: Theme.text;
+                font-size: 12px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: root.d.free + " free of " + root.d.total;
+                color: Theme.text_faint;
+                font-size: 10px;
+            }
+        }
+        VerticalLayout {
+            width: 90px;
+            spacing: 3px;
+            alignment: end;
+            FutProgress {
+                width: 90px;
+                value: root.d.pct;
+                background: Theme.elevated;
+                Rectangle {
+                    width: parent.width * root.d.pct;
+                    height: parent.height;
+                    border-radius: 3px;
+                    background: root.d.low ? Theme.danger : Theme.accent;
+                }
+            }
+            Text {
+                text: root.d.pct_text;
+                color: root.d.low ? Theme.danger : Theme.text_faint;
+                font-size: 10px;
+                horizontal-alignment: right;
+            }
+        }
+    }
+}
+
+export component HomePage inherits VerticalLayout {
+    spacing: 14px;
+
+    // ---- Row 1: live metric cards ----
+    HorizontalLayout {
+        spacing: 12px;
+        GlassMetricCard {
+            horizontal-stretch: 1;
+            min_w: 230px;
+            icon: "⚙";
+            label: "Processor";
+            value: App.cpu_usage_text;
+            detail: App.cpu_model + "  ·  " + App.cpu_cores + "  ·  " + App.cpu_freq;
+            pct: App.cpu_usage;
+            spark: App.cpu_history;
+        }
+        GlassMetricCard {
+            horizontal-stretch: 1;
+            min_w: 230px;
+            icon: "▤";
+            label: "Memory";
+            value: App.ram_pct_text;
+            detail: App.ram_text;
+            pct: App.ram_pct;
+            spark: App.ram_history;
+        }
+        GlassMetricCard {
+            width: 240px;
+            icon: "◷";
+            label: "Uptime";
+            value: App.uptime_text;
+            detail: App.boot_text;
+            pct: -1;
+        }
+        GlassMetricCard {
+            horizontal-stretch: 1;
+            min_w: 240px;
+            icon: "⇅";
+            label: "Network";
+            value: "↓ " + App.net_down;
+            detail: "↑ " + App.net_up + "  ·  " + App.net_iface + "  ·  " + App.net_status + "  ·  RX " + App.net_rx_total + " / TX " + App.net_tx_total;
+            pct: -1;
+            spark: App.net_down_hist;
+        }
+    }
+
+    // ---- Row 2: drives overview + recent apps ----
+    HorizontalLayout {
+        spacing: 14px;
+        GlassCard {
+            title: "Drives";
+            width: 340px;
+            height: 240px;
+            clip: true;
+            Flickable {
+                width: 100%;
+                height: 100%;
+                VerticalLayout {
+                    width: parent.width;
+                    spacing: 4px;
+                    for d[i] in App.dash_drives : DashDriveRow {
+                        width: parent.width;
+                        d: d;
+                        clicked => { App.command("home:open-drive:" + d.id); }
+                    }
+                    if App.dash_drives.length == 0 : Text {
+                        text: "No drives detected";
+                        color: Theme.text_faint;
+                        font-size: 12px;
+                    }
+                }
+            }
+        }
+        GlassCard {
+            title: "Recent apps";
+            horizontal-stretch: 1;
+            height: 240px;
+            clip: true;
+            FutRowList {
+                width: 100%;
+                height: 100%;
+                rows: App.home_apps;
+                show_action: true;
+                action_icon: "📂";
+                row_clicked(idx) => { App.command("home:launch:" + App.home_apps[idx].id); }
+                row_action(idx) => { App.command("home:reveal:" + App.home_apps[idx].path); }
+            }
+        }
+    }
+
+    // ---- Row 3: jobs + quick actions ----
+    HorizontalLayout {
+        spacing: 14px;
+        GlassCard {
+            title: "Background tasks";
+            horizontal-stretch: 1;
+            height: 190px;
+            clip: true;
+            FutRowList {
+                width: 100%;
+                height: 100%;
+                rows: App.home_jobs;
+            }
+        }
+        GlassCard {
+            title: "Quick actions";
+            width: 300px;
+            height: 190px;
+            VerticalLayout {
+                spacing: 8px;
+                FutButton { label: "Open file manager"; primary: true; clicked => { App.command("nav:files"); } }
+                FutButton { label: "Manage drives"; clicked => { App.command("nav:drives"); } }
+                FutButton { label: "Take screenshot"; clicked => { App.command("nav:screenshots"); } }
+                FutButton { label: "Scan for duplicates"; clicked => { App.command("nav:duplicates"); } }
+                Rectangle { vertical-stretch: 1; }
+            }
+        }
+    }
+}

@@ -1,0 +1,129 @@
+// Central application state global. All pages read models from here and
+// send actions through `command`. Rust owns the backend and updates these
+// properties; the UI never blocks.
+
+import { FutRow, FutStat, FutDrive } from "./types.slint";
+
+export global App {
+    // ---- navigation ----
+    in-out property <string> page: "files";
+    in-out property <string> page_title: "Files";
+    in-out property <string> status_text: "Ready";
+    in-out property <bool> sidebar_collapsed: false;
+    in-out property <bool> fullscreen: false;
+
+    // ---- search ----
+    in-out property <string> search_text: "";
+    in-out property <[FutRow]> search_rows;
+    in-out property <bool> search_open: false;
+
+    // ---- home / dashboard ----
+    in-out property <[FutStat]> home_stats;
+    in-out property <[FutRow]> home_drives;
+    in-out property <[FutRow]> home_recent;
+    in-out property <[FutRow]> home_apps;
+    in-out property <[FutRow]> home_jobs;
+
+    // Live dashboard metrics (real system data, refreshed in background).
+    in-out property <string> cpu_model: "";
+    in-out property <string> cpu_cores: "";
+    in-out property <string> cpu_freq: "";
+    in-out property <float> cpu_usage: 0;
+    in-out property <string> cpu_usage_text: "";
+    in-out property <[float]> cpu_history;
+    in-out property <float> ram_pct: 0;
+    in-out property <string> ram_pct_text: "";
+    in-out property <[float]> ram_history;
+    in-out property <string> ram_text: "";
+    in-out property <string> uptime_text: "";
+    in-out property <string> boot_text: "";
+    in-out property <[FutDrive]> dash_drives;
+    in-out property <string> net_down: "";
+    in-out property <string> net_up: "";
+    in-out property <string> net_rx_total: "";
+    in-out property <string> net_tx_total: "";
+    in-out property <string> net_iface: "";
+    in-out property <string> net_status: "";
+    in-out property <[float]> net_down_hist;
+    in-out property <[float]> net_up_hist;
+
+    // ---- drives management center ----
+    in-out property <[FutDrive]> drv_drives;
+    in-out property <[FutRow]> drv_info;
+    in-out property <[FutRow]> drv_rows;
+    in-out property <[FutStat]> drv_stats;
+    in-out property <string> drv_status: "";
+    in-out property <string> drv_selected: "";
+
+    // ---- file manager ----
+    in-out property <string> files_path: "";
+    in-out property <[FutRow]> files_rows;
+    in-out property <string> files_status: "";
+    in-out property <bool> files_show_hidden: false;
+    in-out property <string> files_view: "list";
+    in-out property <float> files_ui_scale: 1.0;
+
+    // ---- notifications ----
+    in-out property <string> notice: "";
+
+    // ---- image viewer / editor ----
+    in-out property <image> viewer_image;
+    in-out property <string> viewer_info: "";
+    in-out property <[FutRow]> images_rows;
+    in-out property <image> editor_image;
+    in-out property <string> editor_status: "";
+
+    // ---- music / video ----
+    in-out property <[FutRow]> music_rows;
+    in-out property <string> now_playing: "";
+    in-out property <float> playback_progress: 0;
+    in-out property <string> playback_state: "stopped";
+    in-out property <[FutRow]> videos_rows;
+
+    // ---- storage / duplicates / cleaner ----
+    in-out property <[FutRow]> storage_rows;
+    in-out property <[FutStat]> storage_stats;
+    in-out property <[FutRow]> dup_rows;
+    in-out property <string> dup_status: "";
+    in-out property <[FutRow]> cleaner_rows;
+    in-out property <string> cleaner_status: "";
+
+    // ---- system / apps ----
+    in-out property <[FutStat]> sys_stats;
+    in-out property <[FutRow]> sys_procs;
+    in-out property <[FutRow]> apps_rows;
+
+    // ---- utilities ----
+    in-out property <[FutRow]> archives_rows;
+    in-out property <[FutRow]> docs_rows;
+    in-out property <string> doc_content: "";
+    in-out property <[FutRow]> shots_rows;
+    in-out property <[FutRow]> clip_rows;
+    in-out property <[FutRow]> dl_rows;
+    in-out property <[FutRow]> conv_rows;
+    in-out property <[FutRow]> fonts_rows;
+    in-out property <[FutRow]> net_rows;
+    in-out property <string> net_result: "";
+    in-out property <[FutRow]> plugins_rows;
+    in-out property <[FutRow]> jobs_rows;
+    in-out property <[FutRow]> cloud_rows;
+    in-out property <[FutRow]> fav_rows;
+
+    // ---- settings ----
+    in-out property <string> set_theme: "dark";
+    in-out property <string> set_language: "en";
+    in-out property <string> set_font: "Segoe UI";
+    in-out property <float> set_font_size: 14;
+    in-out property <float> set_density: 1.0;
+    in-out property <float> set_sidebar_width: 240;
+    in-out property <bool> set_clipboard_monitor: false;
+    in-out property <bool> set_dnotify_low: true;
+    in-out property <bool> set_dnotify_new: true;
+    in-out property <bool> set_dnotify_disc: true;
+    in-out property <bool> set_dnotify_scan: true;
+    in-out property <float> set_drive_low_pct: 90;
+
+    // ---- actions ----
+    callback command(string);
+    callback search_submit();
+}

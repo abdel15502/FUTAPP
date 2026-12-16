@@ -1,0 +1,256 @@
+// FUTAPP main window: sidebar navigation, page host, search overlay, status bar.
+
+import { Theme, FutNavItem, FutButton, FutCard } from "./components.slint";
+import { App } from "./state.slint";
+import { FutRowList } from "./rows.slint";
+import { NavItem } from "./types.slint";
+
+import { HomePage } from "./pages/home.slint";
+import { FilesPage } from "./pages/files.slint";
+import { DrivesPage } from "./pages/drives.slint";
+import { SystemPage } from "./pages/system.slint";
+import { ApplicationsPage } from "./pages/applications.slint";
+import { NetworkPage } from "./pages/network.slint";
+import { PluginsPage } from "./pages/plugins.slint";
+import { SettingsPage } from "./pages/settings.slint";
+
+export { Theme }
+export { App }
+
+export component MainWindow inherits Window {
+    title: "FUTAPP";
+    width: 1280px;
+    height: 800px;
+    background: Theme.mode == "dark" ? @linear-gradient(180deg, #11141f, #0a0c11) : @linear-gradient(180deg, #f5f6fa, #eceef4);
+    default-font-family: "Segoe UI";
+
+    in-out property <[NavItem]> nav: [
+        { id: "home", label: "Home", icon: "⌂" },
+        { id: "files", label: "Files", icon: "📁" },
+        { id: "drives", label: "Drives", icon: "💽" },
+        { id: "system", label: "System Monitor", icon: "📊" },
+        { id: "applications", label: "Applications", icon: "▦" },
+        { id: "network", label: "Network", icon: "🌐" },
+        { id: "plugins", label: "Plugins", icon: "🧩" },
+        { id: "settings", label: "Settings", icon: "⚙" },
+    ];
+
+    FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.F11 { App.command("app:fs-toggle"); }
+            else if e.text == Key.Escape && App.fullscreen { App.command("app:fs-off"); }
+            EventResult.reject
+        }
+    VerticalLayout {
+        // Top bar
+        Rectangle {
+            height: 54px;
+            background: Theme.chrome;
+            Rectangle {
+                x: 0px;
+                y: parent.height - 1px;
+                width: 100%;
+                height: 1px;
+                background: Theme.border;
+            }
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 12px;
+                // Brand mark
+                Rectangle {
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 7px;
+                    background: Theme.accent;
+                    Text {
+                        text: "F";
+                        color: #ffffff;
+                        font-size: 15px;
+                        font-weight: 800;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                Text {
+                    text: "FUTAPP";
+                    color: Theme.text;
+                    font-size: 15px;
+                    font-weight: 800;
+                    vertical-alignment: center;
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    height: 34px;
+                    border-radius: 17px;
+                    background: Theme.elevated;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    TextInput {
+                        x: 14px;
+                        width: parent.width - 28px;
+                        height: parent.height;
+                        text <=> App.search_text;
+                        color: Theme.text;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        accepted => { App.command("search:submit:" + App.search_text); App.search_open = false; }
+                    }
+                    Text {
+                        x: 14px;
+                        y: 0px;
+                        text: App.search_text == "" ? "Search files, apps, settings…  (Ctrl+F)" : "";
+                        color: Theme.text_faint;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+                FutButton {
+                    label: "Search";
+                    primary: true;
+                    clicked => { App.command("search:submit:" + App.search_text); }
+                }
+            }
+        }
+
+        // Body: sidebar + content
+        HorizontalLayout {
+            spacing: 0px;
+            Rectangle {
+                width: App.sidebar_collapsed ? 60px : 236px;
+                background: Theme.chrome;
+                Rectangle {
+                    x: parent.width - 1px;
+                    width: 1px;
+                    height: parent.height;
+                    background: Theme.border;
+                }
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 4px;
+                    for n[i] in root.nav : FutNavItem {
+                        label: App.sidebar_collapsed ? n.icon : n.label;
+                        icon: n.icon;
+                        active: App.page == n.id;
+                        collapsed: App.sidebar_collapsed;
+                        clicked => { App.command("nav:" + n.id); }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                    FutNavItem {
+                        label: App.sidebar_collapsed ? "⇤" : "Collapse";
+                        icon: "⇤";
+                        collapsed: App.sidebar_collapsed;
+                        clicked => { App.command("nav:toggle-sidebar"); }
+                    }
+                }
+            }
+
+            // Page host
+            Rectangle {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                clip: true;
+                Flickable {
+                    width: parent.width;
+                    height: parent.height;
+                    VerticalLayout {
+                        width: parent.width - 40px;
+                        padding: 20px;
+                        spacing: 0px;
+                        if App.page == "home" : HomePage {}
+                        if App.page == "files" : FilesPage {}
+                        if App.page == "drives" : DrivesPage {}
+                        if App.page == "system" : SystemPage {}
+                        if App.page == "applications" : ApplicationsPage {}
+                        if App.page == "network" : NetworkPage {}
+                        if App.page == "plugins" : PluginsPage {}
+                        if App.page == "settings" : SettingsPage {}
+                    }
+                }
+            }
+        }
+
+        // Status bar
+        Rectangle {
+            height: 1px;
+            background: Theme.border;
+        }
+        Rectangle {
+            height: 28px;
+            background: Theme.chrome;
+            Text {
+                x: 14px;
+                text: App.status_text;
+                color: Theme.text_faint;
+                font-size: 11px;
+                vertical-alignment: center;
+            }
+            Text {
+                x: parent.width - 70px;
+                text: "v1.0.0";
+                color: Theme.text_faint;
+                font-size: 11px;
+                vertical-alignment: center;
+            }
+        }
+    }
+    }
+
+    // Notification banner (auto-hides)
+    if App.notice != "" : Rectangle {
+        x: parent.width - 360px;
+        y: parent.height - 64px;
+        width: 340px;
+        height: 46px;
+        border-radius: 14px;
+        background: Theme.elevated;
+        border-width: 1px;
+        border-color: Theme.border;
+        drop-shadow-blur: 16px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: Theme.shadow;
+        clip: true;
+        Rectangle {
+            x: 0px;
+            width: 4px;
+            height: parent.height;
+            background: Theme.accent;
+        }
+        Text {
+            x: 18px;
+            text: App.notice;
+            color: Theme.text;
+            font-size: 12px;
+            vertical-alignment: center;
+            overflow: elide;
+            width: parent.width - 30px;
+        }
+    }
+    Timer {
+        interval: 6000ms;
+        running: App.notice != "";
+        triggered => { App.notice = ""; }
+    }
+
+    // Search results overlay
+    if App.search_open : Rectangle {
+        x: 0px; y: 54px;
+        width: parent.width;
+        height: parent.height - 82px;
+        background: Theme.scrim;
+        FutCard {
+            x: 80px;
+            y: 24px;
+            width: parent.width - 160px;
+            height: parent.height - 48px;
+            title: "Search results";
+            FutRowList {
+                width: 100%;
+                height: 100%;
+                rows: App.search_rows;
+                row_clicked(idx) => { App.command("search:open:" + idx); }
+                row_double_clicked(idx) => { App.command("search:open:" + idx); }
+            }
+        }
+    }
+}

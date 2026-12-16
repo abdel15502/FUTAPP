@@ -1,0 +1,49 @@
+// Shared data types for FUTAPP pages.
+
+export struct FutRow {
+    id: string,
+    label: string,
+    detail: string,
+    icon: string,
+    kind: string,      // file | dir | audio | video | image | info | warn | error | app
+    size: string,
+    modified: string,
+    path: string,
+}
+
+export struct FutStat {
+    label: string,
+    value: string,
+}
+
+export struct NavItem {
+    id: string,
+    label: string,
+    icon: string,
+}
+
+// Drive card for dashboard + Drives center.
+export struct FutDrive {
+    id: string,        // mount point, e.g. "C:\"
+    letter: string,    // "C:"
+    label: string,     // volume label
+    kind: string,      // "Internal" | "Removable" | "Network" | "USB" ...
+    bus: string,       // "NVMe" | "SATA" | "USB" | "" when unknown
+    filesystem: string,
+    serial: string,
+    total: string,     // human readable
+    used: string,
+    free: string,
+    pct: float,        // 0..1 used
+    pct_text: string,  // preformatted "42%"
+    low: bool,         // low-space warning
+    removable: bool,
+}
+
+// Labeled metric with optional progress (dashboard cards).
+export struct FutMetric {
+    label: string,
+    value: string,
+    detail: string,
+    pct: float,        // 0..1 for the bar; <0 hides the bar
+}

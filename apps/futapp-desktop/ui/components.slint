@@ -1,0 +1,229 @@
+// Shared theme + reusable components for FUTAPP.
+// Design language: liquid glass — translucent rounded surfaces, hairline
+// light borders, soft shadows, indigo accent, gradient-lit depth.
+
+export global Theme {
+    in property <string> mode: "dark";
+    in property <brush> accent: #6e6bff;
+    in property <float> scale: 1.0;
+
+    // Semantic palette derived from `mode`. Surfaces are translucent so the
+    // window gradient shows through — the "glass" effect.
+    out property <brush> bg: mode == "dark" ? #0a0c11 : #eceef4;
+    out property <brush> chrome: mode == "dark" ? #131722b8 : #ffffffb8;
+    out property <brush> card: mode == "dark" ? @linear-gradient(165deg, #232b42d1, #171d2fd1) : @linear-gradient(165deg, #ffffffeb, #f1f3f9eb);
+    out property <brush> elevated: mode == "dark" ? #28324bb8 : #f1f3f9b8;
+    out property <brush> hover: mode == "dark" ? #333d5ecc : #e2e7f2b8;
+    out property <brush> accent_dim: mode == "dark" ? #3a4276b3 : #dde3f7d1;
+    out property <brush> border: mode == "dark" ? #ffffff14 : #232a401f;
+    out property <brush> border_strong: mode == "dark" ? #ffffff2e : #232a403d;
+    out property <color> text: mode == "dark" ? #eef0f7 : #191d28;
+    out property <color> text_secondary: mode == "dark" ? #8b93a8 : #646c7d;
+    out property <color> text_faint: mode == "dark" ? #59617a : #9aa1b2;
+    out property <brush> scrim: mode == "dark" ? #0a0c11b8 : #eceef4b8;
+    out property <brush> shadow: mode == "dark" ? #00000099 : #232a404d;
+    out property <brush> danger: #e5534b;
+}
+
+export component FutCard inherits Rectangle {
+    in property <string> title: "";
+    in property <length> pad: 14px;
+    in property <length> card_radius: 16px;
+    background: Theme.card;
+    border-width: 1px;
+    border-color: Theme.border;
+    border-radius: root.card_radius;
+    clip: true;
+    drop-shadow-blur: 20px;
+    drop-shadow-offset-y: 5px;
+    drop-shadow-color: Theme.shadow;
+
+    vl := VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding-left: root.pad;
+        padding-right: root.pad;
+        padding-top: root.pad;
+        padding-bottom: root.pad;
+        spacing: 8px * Theme.scale;
+
+        if root.title != "" : Text {
+            text: root.title;
+            color: Theme.text;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        @children
+    }
+}
+
+export component FutNavItem inherits Rectangle {
+    in property <string> label: "";
+    in property <string> icon: "";
+    in property <bool> active: false;
+    in property <bool> collapsed: false;
+    callback clicked();
+    height: 38px * Theme.scale;
+    border-radius: 12px;
+    background: root.active ? Theme.accent_dim : (ta.has-hover ? Theme.hover : transparent);
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    // Accent indicator bar on the active item.
+    Rectangle {
+        visible: root.active;
+        x: 6px;
+        y: (parent.height - 18px) / 2;
+        width: 3px;
+        height: 18px;
+        border-radius: 2px;
+        background: Theme.accent;
+    }
+
+    HorizontalLayout {
+        padding-left: root.collapsed ? 19px : 16px;
+        padding-right: 12px;
+        spacing: 10px;
+        Text {
+            text: root.icon;
+            color: root.active ? Theme.accent : Theme.text_faint;
+            font-size: 15px;
+            vertical-alignment: center;
+            width: 20px;
+        }
+        if !root.collapsed : Text {
+            text: root.label;
+            color: root.active ? Theme.text : Theme.text_secondary;
+            font-size: 13px;
+            font-weight: root.active ? 600 : 400;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component FutButton inherits Rectangle {
+    in property <string> label: "";
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    callback clicked();
+    height: 36px * Theme.scale;
+    border-radius: 10px;
+    background: root.primary ? Theme.accent : Theme.elevated;
+    border-width: root.primary ? 0px : 1px;
+    border-color: Theme.border;
+    opacity: root.enabled ? 1 : 0.45;
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        clicked => { if root.enabled { root.clicked(); } }
+    }
+    Text {
+        text: root.label;
+        color: root.primary ? #ffffff : Theme.text;
+        font-size: 13px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component FutTextField inherits Rectangle {
+    in property <string> placeholder: "";
+    in-out property <string> text;
+    callback changed();
+    width: 200px;
+    height: 36px * Theme.scale;
+    border-radius: 10px;
+    background: Theme.elevated;
+    border-width: 1px;
+    border-color: Theme.border;
+    TextInput {
+        x: 12px; y: 0px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text <=> root.text;
+        edited => { root.changed(); }
+        color: Theme.text;
+        font-size: 13px;
+        vertical-alignment: center;
+    }
+    if root.text == "" : Text {
+        x: 12px; y: 0px;
+        text: root.placeholder;
+        color: Theme.text_faint;
+        font-size: 13px;
+        vertical-alignment: center;
+    }
+}
+
+export component FutProgress inherits Rectangle {
+    in property <float> value: 0;
+    height: 6px;
+    border-radius: 3px;
+    background: Theme.elevated;
+    Rectangle {
+        width: parent.width * root.value;
+        height: parent.height;
+        border-radius: 3px;
+        background: Theme.accent;
+    }
+}
+
+// Rounded folder glyph — consistent proportions, subtle two-tone depth.
+// `tone`: "normal" (accent), "dim" (hidden/system), "warn".
+export component FolderIcon inherits Rectangle {
+    in property <length> size: 20px;
+    in property <string> tone: "normal";
+
+    width: root.size;
+    height: root.size * 0.74;
+
+    property <color> body: root.tone == "dim" ? Theme.text_faint
+        : root.tone == "warn" ? Theme.danger : Theme.accent;
+    property <color> tab: root.tone == "dim" ? Theme.text_faint.with_alpha(0.7)
+        : root.tone == "warn" ? Theme.danger.with_alpha(0.7) : Theme.accent.with_alpha(0.7);
+
+    // folder tab
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width * 0.44;
+        height: parent.height * 0.34;
+        border-radius: 3px;
+        background: root.tab;
+    }
+    // folder body
+    Rectangle {
+        x: 0px;
+        y: parent.height * 0.2;
+        width: parent.width;
+        height: parent.height * 0.8;
+        border-radius: 5px;
+        border-width: 1px;
+        border-color: root.body;
+        background: root.body;
+    }
+    // inner highlight for depth
+    Rectangle {
+        x: 1px;
+        y: parent.height * 0.24;
+        width: parent.width - 2px;
+        height: parent.height * 0.3;
+        border-radius: 4px;
+        background: #ffffff.with_alpha(root.tone == "dim" ? 0.08 : 0.22);
+    }
+}
+
+export component FutTableHeader inherits Rectangle {
+    height: 30px * Theme.scale;
+    background: Theme.chrome;
+    border-radius: 8px;
+    Rectangle {
+        x: 0px;
+        y: parent.height - 1px;
+        width: 100%;
+        height: 1px;
+        background: Theme.border;
+    }
+}

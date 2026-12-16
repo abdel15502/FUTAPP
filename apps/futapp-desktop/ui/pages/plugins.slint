@@ -1,0 +1,34 @@
+import { App } from "../state.slint";
+import { FutRowList } from "../rows.slint";
+import { FutButton, FutCard } from "../components.slint";
+
+export component PluginsPage inherits VerticalLayout {
+    spacing: 10px;
+
+    HorizontalLayout {
+        spacing: 8px;
+        FutButton { label: "Install plugin…"; primary: true; clicked => { App.command("plugins:install"); } }
+        FutButton { label: "Refresh"; clicked => { App.command("plugins:refresh"); } }
+        Rectangle { horizontal-stretch: 1; }
+    }
+
+    FutCard {
+        title: "Installed plugins";
+        horizontal-stretch: 1;
+        vertical-stretch: 1;
+        FutRowList {
+            width: 100%; height: 100%;
+            rows: App.plugins_rows;
+            row_clicked(idx) => { App.command("plugins:select:" + idx); }
+        }
+    }
+    FutCard {
+        title: "Cloud accounts";
+        height: 160px;
+        FutRowList {
+            width: 100%; height: 100%;
+            rows: App.cloud_rows;
+            row_clicked(idx) => { App.command("cloud:select:" + idx); }
+        }
+    }
+}

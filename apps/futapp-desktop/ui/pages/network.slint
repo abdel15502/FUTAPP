@@ -1,0 +1,52 @@
+import { App } from "../state.slint";
+import { FutRowList, FutSearchBar } from "../rows.slint";
+import { Theme, FutButton, FutCard, FutTextField } from "../components.slint";
+
+export component NetworkPage inherits VerticalLayout {
+    spacing: 10px;
+    in-out property <string> host: "";
+
+    HorizontalLayout {
+        spacing: 8px;
+        FutButton { label: "Refresh"; primary: true; clicked => { App.command("net:refresh"); } }
+        FutTextField { placeholder: "host or IP"; text <=> root.host; width: 200px; }
+        FutButton { label: "Ping"; clicked => { App.command("net:ping:" + root.host); } }
+        FutButton { label: "DNS"; clicked => { App.command("net:dns:" + root.host); } }
+        FutButton { label: "Speed test"; clicked => { App.command("net:speed"); } }
+        Rectangle { horizontal-stretch: 1; }
+    }
+
+    HorizontalLayout {
+        spacing: 14px;
+        FutCard {
+            title: "Interfaces";
+            width: 340px;
+            vertical-stretch: 1;
+            FutRowList {
+                width: 100%; height: 100%;
+                rows: App.net_rows;
+            }
+        }
+        FutCard {
+            horizontal-stretch: 1;
+            vertical-stretch: 1;
+            Rectangle {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                background: Theme.elevated;
+                border-radius: 8px;
+                Flickable {
+                    VerticalLayout {
+                        padding: 12px;
+                        Text {
+                            text: App.net_result;
+                            color: Theme.text;
+                            font-family: "Consolas";
+                            font-size: 12px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,98 @@
+import { App } from "../state.slint";
+import { Theme, FutButton, FutCard } from "../components.slint";
+
+export component SettingsPage inherits VerticalLayout {
+    spacing: 12px;
+
+    HorizontalLayout {
+        spacing: 14px;
+        // Appearance
+        FutCard {
+            title: "Appearance";
+            width: 300px;
+            VerticalLayout {
+                spacing: 8px;
+                Text { text: "Theme"; color: Theme.text_secondary; font-size: 12px; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    FutButton { label: "Dark"; primary: App.set_theme == "dark"; clicked => { App.command("settings:theme:dark"); } }
+                    FutButton { label: "Light"; primary: App.set_theme == "light"; clicked => { App.command("settings:theme:light"); } }
+                    FutButton { label: "System"; primary: App.set_theme == "system"; clicked => { App.command("settings:theme:system"); } }
+                }
+                Text { text: "Language"; color: Theme.text_secondary; font-size: 12px; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    FutButton { label: "EN"; primary: App.set_language == "en"; clicked => { App.command("settings:lang:en"); } }
+                    FutButton { label: "FR"; primary: App.set_language == "fr"; clicked => { App.command("settings:lang:fr"); } }
+                    FutButton { label: "عربي"; primary: App.set_language == "ar"; clicked => { App.command("settings:lang:ar"); } }
+                }
+            }
+        }
+        // Privacy
+        FutCard {
+            title: "Privacy";
+            width: 300px;
+            VerticalLayout {
+                spacing: 8px;
+                FutButton {
+                    label: App.set_clipboard_monitor ? "Clipboard monitoring: ON" : "Clipboard monitoring: OFF";
+                    primary: App.set_clipboard_monitor;
+                    clicked => { App.command("settings:clip-toggle"); }
+                }
+                Text {
+                    text: "When enabled, FUTAPP records clipboard history locally. Off by default.";
+                    color: Theme.text_faint;
+                    font-size: 11px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        // Drives notifications
+        FutCard {
+            title: "Drives & notifications";
+            width: 300px;
+            VerticalLayout {
+                spacing: 8px;
+                FutButton {
+                    label: App.set_dnotify_low ? "Low space warnings: ON" : "Low space warnings: OFF";
+                    primary: App.set_dnotify_low;
+                    clicked => { App.command("settings:drive-pref:low"); }
+                }
+                FutButton {
+                    label: App.set_dnotify_new ? "New drive alerts: ON" : "New drive alerts: OFF";
+                    primary: App.set_dnotify_new;
+                    clicked => { App.command("settings:drive-pref:new"); }
+                }
+                FutButton {
+                    label: App.set_dnotify_disc ? "Disconnect alerts: ON" : "Disconnect alerts: OFF";
+                    primary: App.set_dnotify_disc;
+                    clicked => { App.command("settings:drive-pref:disc"); }
+                }
+                FutButton {
+                    label: App.set_dnotify_scan ? "Scan complete alerts: ON" : "Scan complete alerts: OFF";
+                    primary: App.set_dnotify_scan;
+                    clicked => { App.command("settings:drive-pref:scan"); }
+                }
+                Text { text: "Low space threshold:"; color: Theme.text_secondary; font-size: 12px; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    FutButton { label: "80%"; primary: App.set_drive_low_pct == 80; clicked => { App.command("settings:drive-threshold:80"); } }
+                    FutButton { label: "90%"; primary: App.set_drive_low_pct == 90; clicked => { App.command("settings:drive-threshold:90"); } }
+                    FutButton { label: "95%"; primary: App.set_drive_low_pct == 95; clicked => { App.command("settings:drive-threshold:95"); } }
+                }
+            }
+        }
+        // About
+        FutCard {
+            title: "About";
+            horizontal-stretch: 1;
+            VerticalLayout {
+                spacing: 6px;
+                Text { text: "FUTAPP 1.0.0"; color: Theme.text; font-size: 14px; font-weight: 600; }
+                Text { text: "All-in-one Windows desktop suite — Rust + Slint."; color: Theme.text_secondary; font-size: 12px; }
+                Rectangle { vertical-stretch: 1; }
+                FutButton { label: "Check for updates"; clicked => { App.command("settings:updates"); } }
+            }
+        }
+    }
+}

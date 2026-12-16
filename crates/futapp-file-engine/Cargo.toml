@@ -1,0 +1,34 @@
+[package]
+name = "futapp-file-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+dirs.workspace = true
+parking_lot.workspace = true
+futures.workspace = true
+crossbeam-channel.workspace = true
+futapp-core = { path = "../futapp-core" }
+futapp-config = { path = "../futapp-config" }
+futapp-database = { path = "../futapp-database" }
+futapp-jobs = { path = "../futapp-jobs" }
+walkdir.workspace = true
+notify.workspace = true
+image.workspace = true
+sha2.workspace = true
+rayon.workspace = true
+
+trash.workspace = true
+sysinfo.workspace = true
+sqlx.workspace = true
+mime_guess.workspace = true
+windows.workspace = true

@@ -1,0 +1,107 @@
+import { App } from "../state.slint";
+import { FutRowList, FutTileView } from "../rows.slint";
+import { Theme, FutButton, FutCard, FutTextField } from "../components.slint";
+
+export component FilesPage inherits VerticalLayout {
+    spacing: 10px;
+
+    // Toolbar
+    HorizontalLayout {
+        spacing: 8px;
+        FutButton { label: "◀"; clicked => { App.command("files:back"); } }
+        FutButton { label: "▶"; clicked => { App.command("files:forward"); } }
+        FutButton { label: "Up"; clicked => { App.command("files:up"); } }
+        Rectangle {
+            horizontal-stretch: 1;
+            border-radius: 8px;
+            background: Theme.elevated;
+            border-width: 1px;
+            border-color: Theme.border;
+            height: 34px;
+            Text {
+                x: 10px;
+                text: App.files_path;
+                color: Theme.text_secondary;
+                font-size: 12px;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+        FutButton { label: "Refresh"; clicked => { App.command("files:refresh"); } }
+        FutButton { label: "Hidden"; primary: App.files_show_hidden; clicked => { App.command("files:toggle-hidden"); } }
+    }
+
+    // View mode + density
+    HorizontalLayout {
+        spacing: 6px;
+        Text { text: "View:"; color: Theme.text_faint; font-size: 12px; vertical-alignment: center; }
+        FutButton { label: "List"; primary: App.files_view == "list"; clicked => { App.command("files:view:list"); } }
+        FutButton { label: "Icons"; primary: App.files_view == "icons"; clicked => { App.command("files:view:icons"); } }
+        FutButton { label: "Details"; primary: App.files_view == "details"; clicked => { App.command("files:view:details"); } }
+        FutButton { label: "Grid"; primary: App.files_view == "grid"; clicked => { App.command("files:view:grid"); } }
+        FutButton { label: "Gallery"; primary: App.files_view == "gallery"; clicked => { App.command("files:view:gallery"); } }
+        Rectangle { horizontal-stretch: 1; }
+        Text { text: "Density:"; color: Theme.text_faint; font-size: 12px; vertical-alignment: center; }
+        FutButton { label: "Compact"; primary: App.files_ui_scale < 0.95; clicked => { App.command("files:density:compact"); } }
+        FutButton { label: "Comfort"; primary: App.files_ui_scale >= 0.95 && App.files_ui_scale < 1.1; clicked => { App.command("files:density:comfortable"); } }
+        FutButton { label: "Large"; primary: App.files_ui_scale >= 1.1; clicked => { App.command("files:density:large"); } }
+    }
+
+    // Breadcrumb-ish path + actions
+    HorizontalLayout {
+        spacing: 8px;
+        FutButton { label: "New folder"; clicked => { App.command("files:new-folder"); } }
+        FutButton { label: "New file"; clicked => { App.command("files:new-file"); } }
+        FutButton { label: "Copy"; clicked => { App.command("files:copy"); } }
+        FutButton { label: "Move"; clicked => { App.command("files:move"); } }
+        FutButton { label: "Rename"; clicked => { App.command("files:rename"); } }
+        FutButton { label: "Delete"; clicked => { App.command("files:delete"); } }
+        Rectangle { horizontal-stretch: 1; }
+        Text {
+            text: App.files_status;
+            color: Theme.text_secondary;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+    }
+
+    FutCard {
+        horizontal-stretch: 1;
+        vertical-stretch: 1;
+        clip: true;
+
+        // List-style views (list, details)
+        if App.files_view == "list" || App.files_view == "details" : FutRowList {
+            width: 100%;
+            height: 100%;
+            rows: App.files_rows;
+            icon_px: App.files_view == "details" ? 15px : 13px;
+            row_h: App.files_view == "details" ? 40px : 32px;
+            show_detail: App.files_view == "details";
+            show_modified: App.files_view == "details";
+            row_clicked(idx) => { App.command("files:select:" + idx); }
+            row_double_clicked(idx) => {
+                if idx >= 0 && idx < App.files_rows.length { App.command("files:open:" + idx); }
+            }
+        }
+
+        // Tile views (icons, grid, gallery)
+        if App.files_view == "icons" || App.files_view == "grid" || App.files_view == "gallery" : Rectangle {
+            width: 100%;
+            height: 100%;
+            FutTileView {
+                width: 100%;
+                height: 100%;
+                rows: App.files_rows;
+                tile_w: App.files_view == "icons" ? 92px : App.files_view == "grid" ? 118px : 148px;
+                tile_h: App.files_view == "icons" ? 78px : App.files_view == "grid" ? 100px : 124px;
+                icon_px: App.files_view == "icons" ? 26px : App.files_view == "grid" ? 34px : 46px;
+                show_detail: App.files_view != "icons";
+                row_clicked(idx) => { App.command("files:select:" + idx); }
+                row_double_clicked(idx) => {
+                    if idx >= 0 && idx < App.files_rows.length { App.command("files:open:" + idx); }
+                }
+            }
+        }
+    }
+}
