@@ -38,6 +38,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   low-space/new-drive/disconnect/scan notifications.
 - Tests: 8 unit tests across file-engine, system, and desktop crates;
   `cargo clippy --workspace --all-targets -- -D warnings` clean.
+- Product focus narrowed to an Explorer alternative: Files restored as the
+  landing page; media/utility modules (images, editor, music, videos,
+  storage, duplicates, cleaner, archives, documents, screenshots, clipboard,
+  downloads, converter, fonts) removed from the UI. Remaining modules:
+  Home, Files, Drives, System, Applications, Network, Plugins, Settings.
+  Backend falls back to Home for any deep-link to a removed module.
 - Packaging: NSIS per-user installer (`installer/futapp.nsi`), portable ZIP
   support (`./data` auto-detection in `futapp_core::paths`), build scripts
   (`scripts/build*.ps1`, `check-dependencies.ps1`, `bootstrap-nsis.ps1`).
